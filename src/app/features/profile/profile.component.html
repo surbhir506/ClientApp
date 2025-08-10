@@ -1,0 +1,396 @@
+<div class="profile-container" *ngIf="currentUser">
+  <!-- Profile Header Section -->
+  <div class="profile-header">
+    <div class="profile-banner"></div>
+    <div class="profile-info">
+      <div class="profile-avatar-wrapper">
+        <img [src]="avatarPreview || '/assets/images/default-avatar.svg'" 
+             alt="Profile Avatar" 
+             class="profile-avatar">
+        <div class="avatar-edit-overlay">
+          <label for="avatar" class="avatar-edit-btn">
+            <i class="fas fa-camera"></i>
+          </label>
+          <input type="file" 
+                 id="avatar" 
+                 class="hidden-file-input" 
+                 accept="image/*"
+                 (change)="onAvatarChange($event)">
+        </div>
+      </div>
+      <div class="profile-user-info">
+        <h2 class="username">{{ currentUser.username }}</h2>
+        <div class="user-stats">
+          <div class="stat">
+            <span class="stat-value">{{ currentUser.reputation }}</span>
+            <span class="stat-label">Reputation</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ currentUser.joinDate | date:'MMM d, y' }}</span>
+            <span class="stat-label">&lt;Hello World Day&gt;</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Navigation Tabs -->
+  <div class="profile-tabs">
+    <ul class="nav-tabs">
+      <li class="tab" [class.active]="activeTab === 'overview'" (click)="activeTab = 'overview'">
+        <span>Overview</span>
+      </li>
+      <li class="tab" [class.active]="activeTab === 'posts'" (click)="activeTab = 'posts'">
+        <span>Posts</span>
+      </li>
+      <li class="tab" [class.active]="activeTab === 'comments'" (click)="activeTab = 'comments'">
+        <span>Comments</span>
+      </li>
+      <li class="tab" [class.active]="activeTab === 'upvoted'" (click)="activeTab = 'upvoted'">
+        <span>Upvoted</span>
+      </li>
+      <li class="tab" [class.active]="activeTab === 'downvoted'" (click)="activeTab = 'downvoted'">
+        <span>Downvoted</span>
+      </li>
+      <li class="tab" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">
+        <span>Settings</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- Overview Tab -->
+    <div *ngIf="activeTab === 'overview'" class="tab-pane active">
+      <div class="content-card">
+        <h3>Activity Overview</h3>
+        <div class="overview-stats">
+          <div class="stat-card" (click)="activeTab = 'posts'">
+            <div class="stat-icon posts-icon"></div>
+            <div class="stat-info">
+              <span class="stat-count">{{ userPosts.length }}</span>
+              <span class="stat-label">Posts</span>
+            </div>
+          </div>
+          <div class="stat-card" (click)="activeTab = 'comments'">
+            <div class="stat-icon comments-icon"></div>
+            <div class="stat-info">
+              <span class="stat-count">{{ userComments.length }}</span>
+              <span class="stat-label">Comments</span>
+            </div>
+          </div>
+          <div class="stat-card" (click)="activeTab = 'upvoted'">
+            <div class="stat-icon upvote-icon"></div>
+            <div class="stat-info">
+              <span class="stat-count">{{ upvotedPosts.length + upvotedComments.length }}</span>
+              <span class="stat-label">Upvoted</span>
+            </div>
+          </div>
+          <div class="stat-card" (click)="activeTab = 'downvoted'">
+            <div class="stat-icon downvote-icon"></div>
+            <div class="stat-info">
+              <span class="stat-count">{{ downvotedPosts.length + downvotedComments.length }}</span>
+              <span class="stat-label">Downvoted</span>
+            </div>
+          </div>
+          <div class="stat-card" (click)="showReputationRules()">
+            <div class="stat-icon karma-icon"></div>
+            <div class="stat-info">
+              <span class="stat-count">{{ currentUser.reputation }}</span>
+              <span class="stat-label">Reputation</span>
+            </div>
+          </div>
+        </div>
+        <p class="no-activity" *ngIf="userPosts.length === 0 && userComments.length === 0">No recent activity to display.</p>
+      </div>
+    </div>
+
+    <!-- Posts Tab -->
+    <div *ngIf="activeTab === 'posts'" class="tab-pane active">
+      <div class="content-card">
+        <h3>Your Posts</h3>
+        <div *ngIf="isLoading" class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading your posts...</p>
+        </div>
+        <div *ngIf="!isLoading && userPosts.length === 0" class="no-activity">
+          <p>You haven't created any posts yet.</p>
+        </div>
+        <div *ngIf="!isLoading && userPosts.length > 0" class="post-list">
+          <div *ngFor="let post of userPosts" class="post-item">
+            <h4><a [routerLink]="['/post', post.id]">{{ post.title }}</a></h4>
+            <div class="post-meta">
+              <span>{{ post.createdAt | date:'medium' }}</span>
+              <span>{{ post.upVotes - post.downVotes }} points</span>
+              <span>{{ post.commentCount }} comments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments Tab -->
+    <div *ngIf="activeTab === 'comments'" class="tab-pane active">
+      <div class="content-card">
+        <h3>Your Comments</h3>
+        <div *ngIf="isLoading" class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading your comments...</p>
+        </div>
+        <div *ngIf="!isLoading && userComments.length === 0" class="no-activity">
+          <p>You haven't made any comments yet.</p>
+        </div>
+        <div *ngIf="!isLoading && userComments.length > 0" class="comment-list">
+          <div *ngFor="let comment of userComments" class="comment-item">
+            <div class="comment-content"><h4>{{ comment.content }}</h4></div>
+            <div class="comment-meta">
+              <span>{{ comment.createdAt | date:'medium' }}</span>
+              <span>{{ comment.upVotes - comment.downVotes }} points</span>
+              <a [routerLink]="['/post', comment.postId]">View Post</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upvoted Tab -->
+    <div *ngIf="activeTab === 'upvoted'" class="tab-pane active">
+      <div class="content-card">
+        <h3>Posts You've Upvoted</h3>
+        <div *ngIf="isLoading" class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading upvoted posts...</p>
+        </div>
+        <div *ngIf="!isLoading && upvotedPosts.length === 0" class="no-activity">
+          <p>You haven't upvoted any posts yet.</p>
+        </div>
+        <div *ngIf="!isLoading && upvotedPosts.length > 0" class="post-list">
+          <div *ngFor="let post of upvotedPosts" class="post-item">
+            <h4><a [routerLink]="['/post', post.id]">{{ post.title }}</a></h4>
+            <div class="post-meta">
+              <span>by {{ post.author.username }}</span>
+              <span>{{ post.createdAt | date:'medium' }}</span>
+              <span>{{ post.upVotes - post.downVotes }} points</span>
+              <span>{{ post.commentCount }} comments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="content-card">
+        <h3>Comments You've Upvoted</h3>
+        <div *ngIf="isLoading" class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading upvoted comments...</p>
+        </div>
+        <div *ngIf="!isLoading && upvotedComments.length === 0" class="no-activity">
+          <p>You haven't upvoted any comments yet.</p>
+        </div>
+        <div *ngIf="!isLoading && upvotedComments.length > 0" class="comment-list">
+          <div *ngFor="let comment of upvotedComments" class="comment-item">
+            <div class="comment-content"><h4>{{ comment.content }}</h4></div>
+            <div class="comment-meta">
+              <span>by {{ comment.author.username }}</span>
+              <span>{{ comment.createdAt | date:'medium' }}</span>
+              <span>{{ comment.upVotes - comment.downVotes }} points</span>
+              <a [routerLink]="['/post', comment.postId]">View Post</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Downvoted Tab -->
+    <div *ngIf="activeTab === 'downvoted'" class="tab-pane active">
+      <div class="content-card">
+        <h3>Posts You've Downvoted</h3>
+        <div *ngIf="isLoading" class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading downvoted posts...</p>
+        </div>
+        <div *ngIf="!isLoading && downvotedPosts.length === 0" class="no-activity">
+          <p>You haven't downvoted any posts yet.</p>
+        </div>
+        <div *ngIf="!isLoading && downvotedPosts.length > 0" class="post-list">
+          <div *ngFor="let post of downvotedPosts" class="post-item">
+            <h4><a [routerLink]="['/post', post.id]">{{ post.title }}</a></h4>
+            <div class="post-meta">
+              <span>by {{ post.author.username }}</span>
+              <span>{{ post.createdAt | date:'medium' }}</span>
+              <span>{{ post.upVotes - post.downVotes }} points</span>
+              <span>{{ post.commentCount }} comments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="content-card">
+        <h3>Comments You've Downvoted</h3>
+        <div *ngIf="isLoading" class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading downvoted comments...</p>
+        </div>
+        <div *ngIf="!isLoading && downvotedComments.length === 0" class="no-activity">
+          <p>You haven't downvoted any comments yet.</p>
+        </div>
+        <div *ngIf="!isLoading && downvotedComments.length > 0" class="comment-list">
+          <div *ngFor="let comment of downvotedComments" class="comment-item">
+            <div class="comment-content"><h4>{{ comment.content }}</h4></div>
+            <div class="comment-meta">
+              <span>by {{ comment.author.username }}</span>
+              <span>{{ comment.createdAt | date:'medium' }}</span>
+              <span>{{ comment.upVotes - comment.downVotes }} points</span>
+              <a [routerLink]="['/post', comment.postId]">View Post</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div *ngIf="activeTab === 'settings'" class="tab-pane active">
+      <!-- Profile Settings -->
+      <div class="content-card">
+        <h3>Profile Settings</h3>
+        <form [formGroup]="profileForm" (ngSubmit)="onProfileSubmit()" class="settings-form">
+          <!-- Username -->
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" 
+                   id="username" 
+                   formControlName="username" 
+                   class="form-input"
+                   [class.invalid]="profileForm.get('username')?.invalid && profileForm.get('username')?.touched">
+            <div class="error-message" *ngIf="profileForm.get('username')?.errors?.['required'] && profileForm.get('username')?.touched">
+              Username is required.
+            </div>
+            <div class="error-message" *ngIf="profileForm.get('username')?.errors?.['minlength'] && profileForm.get('username')?.touched">
+              Username must be at least 3 characters long.
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" 
+                   id="email" 
+                   formControlName="email" 
+                   class="form-input"
+                   [class.invalid]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched">
+            <div class="error-message" *ngIf="profileForm.get('email')?.errors?.['required'] && profileForm.get('email')?.touched">
+              Email is required.
+            </div>
+            <div class="error-message" *ngIf="profileForm.get('email')?.errors?.['email'] && profileForm.get('email')?.touched">
+              Please enter a valid email address.
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" 
+                  class="btn-primary" 
+                  [disabled]="profileForm.invalid || profileSubmitting">
+            <span *ngIf="profileSubmitting" class="spinner"></span>
+            Update Profile
+          </button>
+
+          <!-- Alert Message -->
+          <div *ngIf="profileMessage" class="alert" [class.success]="profileSuccess" [class.error]="!profileSuccess">
+            {{ profileMessage }}
+          </div>
+        </form>
+      </div>
+
+      <!-- Password Change -->
+      <div class="content-card">
+        <h3>Change Password</h3>
+        <form [formGroup]="passwordForm" (ngSubmit)="onPasswordSubmit()" class="settings-form">
+          <!-- Current Password -->
+          <div class="form-group">
+            <label for="currentPassword">Current Password</label>
+            <input type="password" 
+                   id="currentPassword" 
+                   formControlName="currentPassword" 
+                   class="form-input"
+                   [class.invalid]="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched">
+            <div class="error-message" *ngIf="passwordForm.get('currentPassword')?.errors?.['required'] && passwordForm.get('currentPassword')?.touched">
+              Current password is required.
+            </div>
+          </div>
+
+          <!-- New Password -->
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input type="password" 
+                   id="newPassword" 
+                   formControlName="newPassword" 
+                   class="form-input"
+                   [class.invalid]="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched">
+            <div class="error-message" *ngIf="passwordForm.get('newPassword')?.errors?.['required'] && passwordForm.get('newPassword')?.touched">
+              New password is required.
+            </div>
+            <div class="error-message" *ngIf="passwordForm.get('newPassword')?.errors?.['minlength'] && passwordForm.get('newPassword')?.touched">
+              New password must be at least 6 characters long.
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" 
+                   id="confirmPassword" 
+                   formControlName="confirmPassword" 
+                   class="form-input"
+                   [class.invalid]="(passwordForm.get('confirmPassword')?.invalid || passwordForm.hasError('mismatch')) && passwordForm.get('confirmPassword')?.touched">
+            <div class="error-message" *ngIf="passwordForm.get('confirmPassword')?.errors?.['required'] && passwordForm.get('confirmPassword')?.touched">
+              Please confirm your new password.
+            </div>
+            <div class="error-message" *ngIf="passwordForm.hasError('mismatch') && passwordForm.get('confirmPassword')?.touched">
+              Passwords do not match.
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" 
+                  class="btn-primary" 
+                  [disabled]="passwordForm.invalid || passwordSubmitting">
+            <span *ngIf="passwordSubmitting" class="spinner"></span>
+            Change Password
+          </button>
+
+          <!-- Alert Message -->
+          <div *ngIf="passwordMessage" class="alert" [class.success]="passwordSuccess" [class.error]="!passwordSuccess">
+            {{ passwordMessage }}
+          </div>
+        </form>
+      </div>
+
+      <!-- Account Information -->
+      <div class="content-card">
+        <h3>Account Information</h3>
+        <div class="account-info">
+          <div class="info-item">
+            <span class="info-label">User ID:</span>
+            <span class="info-value">{{ currentUser.id }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Join Date:</span>
+            <span class="info-value">{{ currentUser.joinDate | date:'mediumDate' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Reputation:</span>
+            <span class="info-value">{{ currentUser.reputation }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Not Logged In Message -->
+<div class="not-logged-in" *ngIf="!currentUser">
+  <div class="content-card">
+    <h3>Not Logged In</h3>
+    <p>You need to be logged in to view and edit your profile.</p>
+    <a routerLink="/login" class="btn-primary">Login</a>
+  </div>
+</div>

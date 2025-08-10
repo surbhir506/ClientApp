@@ -1,0 +1,113 @@
+<div class="create-thread-container">
+  <div class="create-thread-card">
+    <div class="card-header">
+      <h1 class="page-title">Create New Discussion</h1>
+      <p class="page-subtitle">Share your question or start a discussion with the community</p>
+    </div>
+
+    <form class="create-form" (ngSubmit)="onSubmit()" #threadForm="ngForm">
+      <div class="form-group">
+        <label for="title" class="form-label">Title *</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          class="form-input"
+          placeholder="What's your question or topic?"
+          [(ngModel)]="title"
+          required
+          maxlength="200"
+          #titleInput="ngModel"
+          [class.error]="titleInput.invalid && titleInput.touched"
+        >
+        <div class="input-help">
+          Be specific and clear. Good titles get better responses.
+        </div>
+        <div class="error-message" *ngIf="titleInput.invalid && titleInput.touched">
+          Title is required
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="category" class="form-label">Category *</label>
+        <select
+          id="category"
+          name="category"
+          class="form-select"
+          [(ngModel)]="selectedCategoryId"
+          required
+          #categoryInput="ngModel"
+          [class.error]="categoryInput.invalid && categoryInput.touched"
+        >
+          <option value="">Select a category</option>
+          <option 
+            *ngFor="let category of categories"
+            [value]="category.id"
+          >
+            {{ category.name }}
+          </option>
+        </select>
+        <div class="error-message" *ngIf="categoryInput.invalid && categoryInput.touched">
+          Please select a category
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="content" class="form-label">Content *</label>
+        <textarea
+          id="content"
+          name="content"
+          class="form-textarea"
+          placeholder="Provide details, code examples, and context for your question..."
+          [(ngModel)]="content"
+          required
+          rows="12"
+          #contentInput="ngModel"
+          [class.error]="contentInput.invalid && contentInput.touched"
+        ></textarea>
+        <div class="input-help">
+          Include relevant code, error messages, and what you've already tried. Use markdown for formatting.
+        </div>
+        <div class="error-message" *ngIf="contentInput.invalid && contentInput.touched">
+          Content is required
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="tags" class="form-label">Tags</label>
+        <input
+          type="text"
+          id="tags"
+          name="tags"
+          class="form-input"
+          placeholder="javascript, react, api (comma-separated)"
+          [(ngModel)]="tagsInput"
+        >
+        <div class="input-help">
+          Add relevant tags to help others find your post. Separate with commas.
+        </div>
+        <div class="tag-preview" *ngIf="previewTags.length > 0">
+          <span class="tag" *ngFor="let tag of previewTags">{{ tag }}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onCancel()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!title || !content || !selectedCategoryId || isLoading"
+        >
+          <span *ngIf="!isLoading">Create Discussion</span>
+          <span *ngIf="isLoading">Creating...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,63 @@
+.comment {
+  margin-bottom: 16px;
+}
+
+.comment-vote-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  margin-right: 12px;
+}
+
+.vote-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+  color: #666;
+}
+
+.vote-btn:hover:not(:disabled) {
+  background-color: rgba(0,0,0,0.1);
+}
+
+.vote-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vote-btn.upvoted {
+  color: var(--upvote-color);
+  background-color: var(--upvote-bg);
+}
+
+.vote-btn.downvoted {
+  color: var(--downvote-color);
+  background-color: var(--downvote-bg);
+}
+
+.vote-score {
+  font-weight: 600;
+  font-size: 12px;
+  color: #333;
+}
+
+.comment-content {
+  flex: 1;
+}
+
+.flex {
+  display: flex;
+}
+
+.align-center {
+  align-items: center;
+}
+
+.gap {
+  gap: 8px;
+}

@@ -1,0 +1,61 @@
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <h3 class="sidebar-title">Navigation</h3>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidebar-item home-icon" (click)="selectNavigation(null)">
+      <lucide-icon [img]="Home"></lucide-icon>
+      Home
+    </a>
+    <a routerLink="/posts" [queryParams]="{sortBy: 'popular'}" [class.active]="isLinkActive('popular')" class="sidebar-item popular-icon" (click)="selectNavigation('popular')">
+      <lucide-icon [img]="TrendingUp"></lucide-icon>
+      Popular
+    </a>
+    <a routerLink="/posts" [queryParams]="{sortBy: 'recent'}" [class.active]="isLinkActive('recent')" class="sidebar-item recent-icon" (click)="selectNavigation('recent')">
+      <lucide-icon [img]="Clock"></lucide-icon>
+      Recent
+    </a>
+    <a routerLink="/posts" [queryParams]="{sortBy: 'top'}" [class.active]="isLinkActive('top')" class="sidebar-item top-answers-icon" (click)="selectNavigation('top')">
+      <lucide-icon [img]="Award"></lucide-icon>
+      Top Answers
+    </a>
+  </div>
+  
+  <div class="sidebar-section">
+    <h3 class="sidebar-title">Categories</h3>
+    
+    <!-- Loading indicator -->
+    <div *ngIf="loading" class="loading-indicator">
+      <div class="spinner"></div>
+      Loading categories...
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="error" class="error-message">
+      Failed to load categories. Please try again later.
+    </div>
+
+    <!-- Categories list -->
+    <a *ngFor="let category of categories" 
+       routerLink="/" 
+       [queryParams]="{category: category.id}" 
+       (click)="selectCategory(category.id)"
+       [class.active]="selectedCategoryId === category.id"
+       class="sidebar-item category-item">
+      <span class="category-color" [style.background-color]="getCategoryColor(category)"></span>
+      <span class="category-name">{{ category.name }}</span>
+      <span class="member-count">{{ category.memberCount | number }}</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <h3 class="sidebar-title">Popular Tags</h3>
+    <div class="tags-container">
+      <a *ngFor="let tag of popularTags" 
+         routerLink="/" 
+         [queryParams]="{tag: tag}" 
+         (click)="selectTag(tag)"
+         class="tag">
+        {{ tag }}
+      </a>
+    </div>
+  </div>
+</aside>

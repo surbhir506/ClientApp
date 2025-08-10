@@ -1,0 +1,34 @@
+<div class="filter-bar">
+  <div class="filter-group">
+    <lucide-icon [img]="filter" size="16"></lucide-icon>
+    <span class="text-sm font-medium">Sort by:</span>
+    
+    <button 
+      *ngFor="let option of sortOptions"
+      class="filter-btn"
+      [class.active]="selectedSort === option.id"
+      (click)="onSortChange(option.id)"
+    >
+      <lucide-icon *ngIf="option.icon === 'trending-up'" [img]="trendingUp" size="16"></lucide-icon>
+      <lucide-icon *ngIf="option.icon === 'clock'" [img]="clock" size="16"></lucide-icon>
+      <lucide-icon *ngIf="option.icon === 'award'" [img]="award" size="16"></lucide-icon>
+      <span class="ml-1">{{ option.label }}</span>
+    </button>
+  </div>
+
+  <div *ngIf="selectedSort === 'top'" class="filter-group">
+    <lucide-icon [img]="calendar" size="16"></lucide-icon>
+    <span class="text-sm font-medium">From:</span>
+    
+    <mat-form-field appearance="outline" class="time-range-select">
+      <mat-select 
+        [value]="selectedTimeRange" 
+        (selectionChange)="onTimeRangeChange($event.value)"
+      >
+        <mat-option *ngFor="let range of timeRanges" [value]="range.id">
+          {{ range.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+</div>

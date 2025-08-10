@@ -1,0 +1,18 @@
+<div class="notification-toast-container">
+  <div 
+    *ngFor="let toast of activeToasts" 
+    class="notification-toast"
+    [@toastAnimation]="toast.visible ? 'visible' : 'void'"
+    (click)="markAsRead(toast.notification)"
+  >
+    <div class="notification-content">
+      <div class="notification-header">
+        <span class="notification-title">{{ toast.notification.title }}</span>
+        <button mat-icon-button class="close-button" (click)="closeToast(toast); $event.stopPropagation()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="notification-message">{{ toast.notification.message }}</div>
+    </div>
+  </div>
+</div>

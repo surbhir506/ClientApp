@@ -1,0 +1,162 @@
+<div class="container">
+  <div *ngIf="loading" class="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+  
+  <div *ngIf="error" class="error">
+    {{ error }}
+  </div>
+  
+  <div *ngIf="post && !loading" class="post-detail">
+    <!-- Post Content -->
+    <div class="post-card">
+      <div class="flex">
+        <!-- Vote Section -->
+        <div class="vote-buttons">
+          <button 
+            class="vote-btn"
+            [class.upvoted]="post.userVote === 'up'"
+            (click)="onVotePost(true)"
+            [disabled]="!isAuthenticated"
+          >
+            <lucide-icon [img]="ArrowUp" size="20"></lucide-icon>
+          </button>
+          
+          <span class="vote-score" [ngClass]="getScoreClass(post.upVotes - post.downVotes)">
+            {{ post.upVotes - post.downVotes }}
+          </span>
+          
+          <button 
+            class="vote-btn"
+            [class.downvoted]="post.userVote === 'down'"
+            (click)="onVotePost(false)"
+            [disabled]="!isAuthenticated"
+          >
+            <lucide-icon [img]="ArrowDown" size="20"></lucide-icon>
+          </button>
+        </div>
+
+        <!-- Content Section -->
+        <div class="post-content">
+          <div class="post-meta">
+            <span class="category-badge" [style.background-color]="getCategoryColor(post.category.id.toString())">
+              {{ post.category.name }}
+            </span>
+            <span>•</span>
+            <span>Posted by u/{{ post.author.username }}</span>
+            <span>•</span>
+            <span class="flex align-center gap-1">
+              <lucide-icon [img]="Clock" size="12"></lucide-icon>
+              {{ getTimeAgo(post.createdAt) }}
+            </span>
+            <span *ngIf="post.isSolved" class="flex align-center gap-1 text-green-600">
+              <lucide-icon [img]="CheckCircle" size="12"></lucide-icon>
+              Solved
+            </span>
+          </div>
+
+          <div class="flex align-start gap-2 mb-2 justify-between">
+            <div class="flex align-start gap-2">
+              <lucide-icon 
+                *ngIf="post.isQuestion" 
+                [img]="Award" 
+                size="16" 
+                class="text-yellow-500 mt-1"
+              ></lucide-icon>
+              <h3 class="post-title">{{ post.title }}</h3>
+            </div>
+            
+            <!-- Post Actions (Edit/Delete) -->
+            <div *ngIf="isPostAuthor" class="post-actions">
+              <button class="action-btn" (click)="onEditPost()">
+                <lucide-icon [img]="Edit" size="18"></lucide-icon>
+              </button>
+              <button class="action-btn" (click)="onDeletePost()">
+                <lucide-icon [img]="Trash" size="18"></lucide-icon>
+              </button>
+            </div>
+          </div>
+          
+          <div class="post-content-text" [innerHTML]="post.content"></div>
+          
+          <div *ngIf="post.tags.length > 0" class="flex align-center gap-2 mb-3">
+            <lucide-icon [img]="Tag" size="12" class="text-gray-400"></lucide-icon>
+            <div class="flex gap-1">
+              <span *ngFor="let tag of post.tags" class="tag">
+                {{ tag.startsWith('#') ? tag : '#' + tag }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Post Stats -->
+          <div class="flex align-center gap-4 text-small text-muted">
+            <div class="flex align-center gap-1">
+              <lucide-icon [img]="MessageSquare" size="14"></lucide-icon>
+              <span>{{ comments.length }} {{ comments.length === 1 ? 'comment' : 'comments' }}</span>
+            </div>
+            <div class="flex align-center gap-1">
+              <lucide-icon [img]="ArrowUp" size="14"></lucide-icon>
+              <span>{{ getUpvotePercentage(post) }}% upvoted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Comments Section -->
+    <div class="post-card mt-4">
+      <h3 class="mb-4">Comments ({{ comments.length }})</h3>
+      
+      <!-- Comment Input -->
+      <div *ngIf="isAuthenticated" class="quick-comment-input mb-4">
+        <form [formGroup]="commentForm">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Add a comment</mat-label>
+            <textarea 
+              matInput 
+              formControlName="content" 
+              rows="2"
+              placeholder="What are your thoughts?"
+            ></textarea>
+          </mat-form-field>
+          <div class="flex justify-end">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="onSubmitComment()"
+              [disabled]="commentForm.invalid || submittingComment"
+            >
+              {{ submittingComment ? 'Posting...' : 'Comment' }}
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Login prompt for non-authenticated users before posting -->
+      <div *ngIf="!isAuthenticated" class="text-center mb-4">
+        <p class="text-muted mb-2">Please sign in to comment on this post</p>
+        <button mat-raised-button color="primary" (click)="goToLogin()">
+          Sign In
+        </button>
+      </div>
+      
+      <div *ngIf="comments.length === 0" class="text-center text-muted py-8">
+        <lucide-icon [img]="MessageSquare" size="48" class="mx-auto mb-4 text-gray-300"></lucide-icon>
+        <p>No comments yet. Be the first to comment!</p>
+      </div>
+      
+      <div *ngFor="let comment of comments" class="comment-thread">
+        <app-comment 
+          [comment]="comment" 
+          [postId]="post.id"
+          [isPostAuthor]="isPostAuthor"
+          (voteChanged)="onCommentVote($event)"
+          (replyAdded)="onReplyAdded($event)"
+          (solutionMarked)="onMarkAsSolution($event)"
+          (commentEdited)="onCommentEdited($event)"
+          (commentDeleted)="onCommentDeleted($event)"
+        ></app-comment>
+      </div>
+    </div>
+  </div>
+</div>

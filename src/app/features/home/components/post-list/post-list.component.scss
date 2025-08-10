@@ -1,0 +1,248 @@
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.post-card {
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+  background: var(--card-background);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px var(--shadow-color);
+  overflow: hidden;
+}
+
+.post-card:hover {
+  box-shadow: 0 4px 8px var(--shadow-color);
+}
+
+.post-content {
+  flex: 1;
+  cursor: pointer;
+  padding: 16px;
+}
+
+.post-excerpt {
+  color: var(--text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.post-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0 0 8px 0;
+  transition: color 0.2s ease;
+}
+
+.post-title:hover {
+  color: var(--primary-color);
+}
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.category-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: white;
+}
+
+.no-posts {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+  background: var(--card-background);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px var(--shadow-color);
+}
+
+.no-posts h3 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.vote-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  background-color: var(--card-background-alt);
+  border-radius: 8px 0 0 8px;
+}
+
+.vote-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  color: var(--text-muted);
+}
+
+.vote-btn:hover:not(:disabled) {
+  background-color: var(--hover-bg);
+}
+
+.vote-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vote-btn.upvoted {
+  color: var(--upvote-color);
+  background-color: var(--upvote-bg);
+}
+
+.vote-btn.downvoted {
+  color: var(--downvote-color);
+  background-color: var(--downvote-bg);
+}
+
+.vote-score {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-color);
+}
+
+.text-orange-500 {
+  color: var(--upvote-color);
+}
+
+.text-blue-500 {
+  color: var(--downvote-color);
+}
+
+.text-gray-500 {
+  color: var(--text-muted);
+}
+
+.text-green-600 {
+  color: var(--success-color);
+}
+
+.text-yellow-500 {
+  color: var(--accent-color);
+}
+
+.text-gray-400 {
+  color: var(--text-muted);
+}
+
+.text-small {
+  font-size: 12px;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.flex {
+  display: flex;
+}
+
+.align-center {
+  align-items: center;
+}
+
+.align-start {
+  align-items: flex-start;
+}
+
+.gap-1 {
+  gap: 4px;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.gap-4 {
+  gap: 16px;
+}
+
+.mb-2 {
+  margin-bottom: 8px;
+}
+
+.mb-3 {
+  margin-bottom: 12px;
+}
+
+.mt-1 {
+  margin-top: 4px;
+}
+
+.tag {
+  background-color: var(--tag-bg);
+  color: var(--tag-color);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.tag:hover {
+  background-color: var(--hover-bg);
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.action-btn:first-child {
+  color: #666;
+}
+
+.action-btn:last-child {
+  color: #d32f2f;
+}
+
+.action-btn:last-child:hover {
+  background-color: rgba(211, 47, 47, 0.1);
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}

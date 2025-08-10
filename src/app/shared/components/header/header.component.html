@@ -1,0 +1,89 @@
+<header class="header">
+  <div class="header-content">
+    <!-- Logo -->
+    <a routerLink="/" class="logo">
+      <div class="logo-icon">
+        <lucide-icon [img]="MessageSquare" size="24"></lucide-icon>
+      </div>
+      <span class="logo-text">DevForum</span>
+    </a>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Search discussions, questions, and solutions..."
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        (input)="onSearchInput(searchQuery)"
+        [matAutocomplete]="auto"
+      >
+      <div class="search-icon">
+        <lucide-icon [img]="Search" size="18"></lucide-icon>
+      </div>
+      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSuggestionSelected($event.option.value)">
+        <mat-option *ngFor="let suggestion of searchSuggestions$ | async" [value]="suggestion">
+          {{ suggestion }}
+        </mat-option>
+      </mat-autocomplete>
+    </div>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <!-- Create Post Button -->
+      <button 
+        mat-raised-button 
+        color="primary" 
+        (click)="onCreatePost()"
+        *ngIf="currentUser"
+      >
+        <lucide-icon [img]="Plus" size="16"></lucide-icon>
+        <span class="ml-2">Create Post</span>
+      </button>
+
+      <!-- Theme Toggle -->
+      <button mat-icon-button (click)="toggleTheme()">
+        <lucide-icon [img]="isDarkTheme ? Sun : Moon" size="20"></lucide-icon>
+      </button>
+
+      <!-- Notifications -->
+      <app-notification-dropdown></app-notification-dropdown>
+
+      <!-- User Menu -->
+      <div *ngIf="currentUser; else loginButton" class="user-menu" [matMenuTriggerFor]="userMenu">
+        <img 
+          [src]="currentUser.avatar || '/assets/images/default-avatar.svg'" 
+          [alt]="currentUser.username"
+          class="user-avatar"
+        >
+        <span class="username">{{ currentUser.username }}</span>
+      </div>
+
+      <ng-template #loginButton>
+        <button mat-raised-button color="primary" routerLink="/login" class="login-button">
+          <span class="button-text">Sign In</span>
+        </button>
+      </ng-template>
+    </div>
+  </div>
+</header>
+
+<!-- User Menu -->
+<mat-menu #userMenu="matMenu">
+  <div class="p-4">
+    <div class="text-sm font-medium">{{ currentUser?.username }}</div>
+    <div class="text-xs text-muted">{{ currentUser?.reputation }} reputation</div>
+  </div>
+  <mat-divider></mat-divider>
+  <button mat-menu-item routerLink="/profile">
+    <lucide-icon [img]="UserIcon" size="16"></lucide-icon>
+    <span class="ml-2">Profile</span>
+  </button>
+  <button mat-menu-item (click)="logout()">
+    <span>Sign Out</span>
+  </button>
+</mat-menu>
+
+<!-- Notification Toast Container -->
+<app-notification-toast></app-notification-toast>
